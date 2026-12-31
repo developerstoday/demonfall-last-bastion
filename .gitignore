@@ -1,0 +1,37 @@
+# Godot 4
+.godot/
+.nomedia
+
+# Exported builds & binaries
+build/
+*.apk
+*.aab
+*.idsig
+*.pck
+*.zip
+*.tar.gz
+
+# Android build template & Gradle cache
+android/
+.gradle/
+
+# Signing keys & secrets — NEVER COMMIT
+*.keystore
+*.jks
+*.pem
+*.key
+secrets/
+*.env
+.env.*
+google-services.json
+local.properties
+
+# Temporary & OS files
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

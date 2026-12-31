@@ -1,0 +1,39 @@
+name: CI Validation & QA
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify no signing keys or secrets committed
+        run: |
+          if find . -maxdepth 4 \( -name "*.keystore" -o -name "*.jks" -o -name "*.pem" -o -name "google-services.json" \) | grep -q .; then
+            echo "ERROR: Secret/keystore file detected in repository!"
+            exit 1
+          fi
+          echo "Secret hygiene check passed."
+
+      - name: Download Godot 4.7.2
+        run: |
+          mkdir -p /tmp/godot
+          curl -sSL -o /tmp/godot/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 /tmp/godot/godot
+          chmod +x /tmp/godot/godot
+          /tmp/godot/godot --version
+
+      - name: Import Godot project & run headless QA suite
+        run: |
+          /tmp/godot/godot --headless --path . --import --quit
+          /tmp/godot/godot --headless --path . res://tests/TestRunner.tscn

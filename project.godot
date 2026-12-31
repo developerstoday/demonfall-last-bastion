@@ -1,0 +1,55 @@
+; Engine configuration file.
+; Demonfall: Last Bastion — Android Tower Defense Game (Godot 4.7)
+
+config_version=5
+
+[application]
+
+config/name="Demonfall: Last Bastion"
+config/description="Dark fantasy tower defense. Build towers, command holy magic, and defend the Last Bastion against endless demon hordes."
+config/version="1.0.0"
+run/main_scene="res://src/ui/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/low_processor_mode=false
+boot_splash/bg_color=Color(0.05, 0.04, 0.08, 1)
+boot_splash/image="res://assets/textures/backgrounds/splash.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
+config/icon="res://assets/icons/icon_192.png"
+config/quit_on_go_back=false
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[autoload]
+
+EventBus="*res://src/autoload/EventBus.gd"
+GameData="*res://src/autoload/GameData.gd"
+SaveManager="*res://src/autoload/SaveManager.gd"
+AudioManager="*res://src/autoload/AudioManager.gd"
+MonetizationManager="*res://src/autoload/MonetizationManager.gd"
+SceneManager="*res://src/autoload/SceneManager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/resizable=true
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=1
+environment/defaults/default_clear_color=Color(0.04, 0.03, 0.06, 1)
+2d/snap/snap_2d_transforms_to_pixel=false
