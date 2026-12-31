@@ -4,9 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       build_release:
-        description: "Build signed release APK/AAB (requires keystore GitHub Secrets)"
+        description: "Build signed release AAB (requires keystore GitHub Secrets)"
         type: boolean
         default: false
+      publish_debug_release:
+        description: "Publish debug APK as a prerelease download on GitHub Releases"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -24,13 +31,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android API 36 & Build-Tools
+      - name: Install Android API 36 & Build-Tools (using preinstalled SDK)
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;35.0.0" "build-tools;36.1.0"
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKM="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager | sort | tail -n 1)"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.1.0"
 
       - name: Download Godot 4.7.2 & Android export templates
         run: |
@@ -62,12 +69,33 @@ jobs:
         run: |
           /tmp/godot/godot --headless --path . --import --quit
           /tmp/godot/godot --headless --path . --export-debug "Android Debug APK" build/demonfall-debug.apk
+          ls -lh build/demonfall-debug.apk
+          sha256sum build/demonfall-debug.apk
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: demonfall-debug-apk
           path: build/demonfall-debug.apk
+
+      - name: Publish Debug APK prerelease for direct phone download
+        if: ${{ inputs.publish_debug_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA256="$(sha256sum build/demonfall-debug.apk | awk '{print $1}')"
+          if gh release view v1.0.0-debug >/dev/null 2>&1; then
+            gh release upload v1.0.0-debug build/demonfall-debug.apk --clobber
+          else
+            gh release create v1.0.0-debug build/demonfall-debug.apk \
+              --prerelease \
+              --title "Demonfall: Last Bastion v1.0.0 (Debug Test APK)" \
+              --notes "Direct test APK built by GitHub Actions from \`${GITHUB_SHA::7}\` using Godot 4.7.2-stable (Android 16 / API 36, minSdk 24, arm64-v8a + armeabi-v7a, landscape, offline, zero extra permissions).
+
+          - SHA-256: \`${SHA256}\`
+          - Signed with a standard Android debug key for direct testing only (not for Google Play upload).
+          - On Android, enable **Install unknown apps** for your browser/file manager to install."
+          fi
 
       - name: Build Signed Release AAB (only when secrets & flag provided)
         if: ${{ inputs.build_release && env.HAS_KEYSTORE == 'true' }}
